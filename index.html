@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Notebook Manager 📔</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div>
+                        <h1>Smart Notebook Manager</h1>
+                        <p class="subtitle">نظم ملاحظاتك بذكاء</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="note-search" placeholder="ابحث في الملاحظات...">
+                    </div>
+                    
+                    <div class="user-profile">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span class="username">مستخدم</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Sidebar - Notebooks -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2><i class="fas fa-bookmark"></i> الدفاتر</h2>
+                    <button id="add-notebook" class="btn btn-gradient">
+                        <i class="fas fa-plus"></i> دفتر جديد
+                    </button>
+                </div>
+                
+                <div class="notebooks-list" id="notebooks-list">
+                    <!-- Notebooks will be loaded here -->
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <span>جاري تحميل الدفاتر...</span>
+                    </div>
+                </div>
+                
+                <div class="sidebar-footer">
+                    <div class="stats">
+                        <div class="stat-item">
+                            <i class="fas fa-book"></i>
+                            <span id="notebooks-count">0 دفاتر</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-sticky-note"></i>
+                            <span id="notes-count">0 ملاحظة</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="content-area">
+                <!-- Notes Header -->
+                <div class="notes-header">
+                    <div class="header-left">
+                        <h2 id="selected-notebook-title">اختر دفتراً</h2>
+                        <p class="notebook-stats" id="notebook-stats">0 ملاحظة</p>
+                    </div>
+                    
+                    <div class="header-right">
+                        <div class="filter-container">
+                            <button id="sort-notes" class="btn btn-outline">
+                                <i class="fas fa-sort-amount-down"></i>
+                                ترتيب حسب
+                            </button>
+                            
+                            <div class="tag-filter-dropdown">
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-tags"></i>
+                                    الفلترة
+                                </button>
+                                <div class="tags-container" id="tags-container">
+                                    <!-- Tags will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="add-note" class="btn btn-gradient" disabled>
+                            <i class="fas fa-plus-circle"></i>
+                            ملاحظة جديدة
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Notes Grid -->
+                <div class="notes-grid" id="notes-list">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <h3>لم يتم اختيار دفتر</h3>
+                        <p>اختر دفتراً من الشريط الجانبي لعرض ملاحظاته</p>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel - Note Detail -->
+            <aside class="detail-panel" id="note-detail">
+                <div class="detail-header">
+                    <h3>تفاصيل الملاحظة</h3>
+                    <button id="close-detail" class="btn-icon" >
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="detail-content">
+                    <div class="detail-placeholder">
+                        <div class="placeholder-icon">
+                            <i class="fas fa-sticky-note"></i>
+                        </div>
+                        <p>اختر ملاحظة لعرض التفاصيل أو التعديل</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fab-add">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- Modals -->
+        <div class="modal" id="add-notebook-modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content card">
+                <div class="modal-header">
+                    <h3><i class="fas fa-book-medical"></i> إنشاء دفتر جديد</h3>
+                    <button class="btn-icon modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="new-notebook-name">اسم الدفتر</label>
+                        <input type="text" id="new-notebook-name" placeholder="أدخل اسم الدفتر" autofocus>
+                        <p class="hint">يمكنك تغيير الاسم لاحقاً</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-notebook" class="btn btn-outline">إلغاء</button>
+                    <button id="save-notebook" class="btn btn-gradient">
+                        <i class="fas fa-save"></i>
+                        إنشاء الدفتر
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="add-note-modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content card">
+                <div class="modal-header">
+                    <h3><i class="fas fa-edit"></i> ملاحظة جديدة</h3>
+                    <button class="btn-icon modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="new-note-title">عنوان الملاحظة</label>
+                        <input type="text" id="new-note-title" placeholder="أدخل عنوان الملاحظة" autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-note-content">المحتوى</label>
+                        <textarea id="new-note-content" placeholder="اكتب محتوى الملاحظة هنا..." rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-note-tags">الوسوم</label>
+                        <input type="text" id="new-note-tags" placeholder="وسوم مفصولة بفواصل (مثال: مهم، عمل، شخصي)">
+                        <p class="hint">ستساعدك الوسوم في تنظيم وفلترة الملاحظات لاحقاً</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-note" class="btn btn-outline">إلغاء</button>
+                    <button id="save-note" class="btn btn-gradient">
+                        <i class="fas fa-save"></i>
+                        حفظ الملاحظة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="confirm-delete-modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content card">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3>
+                    <button class="btn-icon modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="warning-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <p id="delete-message">هل أنت متأكد من حذف هذا العنصر؟</p>
+                    <p class="warning-text">هذا الإجراء لا يمكن التراجع عنه!</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-delete" class="btn btn-outline">إلغاء</button>
+                    <button id="confirm-delete" class="btn btn-danger">
+                        <i class="fas fa-trash"></i>
+                        نعم، احذف
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
